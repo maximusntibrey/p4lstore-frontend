@@ -15,6 +15,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --reporter=dot",
+    "e2e": "playwright test",
+    "e2e:mock": "playwright test -c playwright.mock.config.ts",
     "audit": "npm audit --audit-level=high",
     "contract:sync": "node scripts/contract-sync.mjs",
     "contract:gen": "openapi-typescript contract/openapi.yaml -o src/api/schema.d.ts",
@@ -30,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "@playwright/test": "1.65.1",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
     "@types/node": "26.6.6",
