@@ -1,8 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NextRequest } from 'next/server';
 import config from '../next.config';
+import { proxy } from '@/proxy';
 
 afterEach(() => vi.unstubAllEnvs());
+
+function proxyCsp(): string {
+  return proxy(new NextRequest('http://localhost/')).headers.get('Content-Security-Policy') ?? '';
+}
 
 async function headerMap(): Promise<Record<string, string>> {
   const rules = await config.headers!();
@@ -28,7 +34,7 @@ describe('security headers', () => {
 
   it('production CSP forbids framing and eval, allows self fonts', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    const csp = (await headerMap())['Content-Security-Policy'];
+    const csp = proxyCsp();
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("object-src 'none'");
@@ -38,6 +44,22 @@ describe('security headers', () => {
 
   it('development CSP allows eval for Next.js tooling only', async () => {
     vi.stubEnv('NODE_ENV', 'development');
-    expect((await headerMap())['Content-Security-Policy']).toContain('unsafe-eval');
+    expect(proxyCsp()).toContain('unsafe-eval');
+  });
+
+  it('adds the STORE_API_URL origin to img-src when set only at runtime', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('STORE_API_URL', '');
+    expect(proxyCsp()).not.toContain('api.example.test');
+    vi.stubEnv('STORE_API_URL', 'https://api.example.test/some/path');
+    const img = proxyCsp()
+      .split('; ')
+      .find((d) => d.startsWith('img-src'));
+    expect(img).toContain('https://api.example.test');
+    expect(img).not.toContain('/some/path');
+  });
+
+  it('keeps CSP out of next.config so it is not frozen at build time', async () => {
+    expect(Object.keys(await headerMap())).not.toContain('Content-Security-Policy');
   });
 });
