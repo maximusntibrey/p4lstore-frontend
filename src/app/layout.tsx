@@ -5,8 +5,11 @@ import '@fontsource/inter/600.css';
 import '@/styles/globals.css';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
+import { siteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
+  // Relative canonical and Open Graph links resolve against the public origin.
+  metadataBase: new URL(siteUrl()),
   title: { default: 'Payless4Laptops', template: '%s | Payless4Laptops' },
   description: 'Laptops and accessories from Payless4Laptops, with pickup at a branch.',
 };

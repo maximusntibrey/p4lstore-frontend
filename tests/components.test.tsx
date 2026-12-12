@@ -19,9 +19,7 @@ describe('SiteHeader', () => {
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Payless4Laptops' }));
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Home' }));
-    await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Store status' }));
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Laptops' }));
   });
 });
 
@@ -42,12 +40,22 @@ describe('StatusView', () => {
 });
 
 describe('pages', () => {
-  it('home shell has one h1, a link to status, no axe violations', async () => {
-    const { container } = render(<HomePage />);
+  it('home still renders when the featured row fails', async () => {
+    server.use(http.get('*/api/v1/public/items/', () => new HttpResponse(null, { status: 503 })));
+    render(await HomePage());
+    expect(screen.queryByRole('list', { name: 'Featured products' })).toBeNull();
+    expect(screen.getByRole('list', { name: 'Categories' })).toBeTruthy();
+  });
+
+  it('home has one h1, a shop link, featured products and categories, no axe violations', async () => {
+    const { container } = render(await HomePage());
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Check store status' }).getAttribute('href')).toBe(
-      '/status',
+    expect(screen.getByRole('link', { name: 'Shop all laptops' }).getAttribute('href')).toBe(
+      '/products',
     );
+    expect(screen.getByRole('list', { name: 'Featured products' }).children).toHaveLength(3);
+    expect(screen.getByRole('list', { name: 'Categories' }).children).toHaveLength(2);
+    expect(container.querySelector('script[type="application/ld+json"]')).toBeTruthy();
     expect(await axe(container)).toHaveNoViolations();
   });
 
