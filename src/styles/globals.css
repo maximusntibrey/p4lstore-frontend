@@ -187,10 +187,12 @@ h2 {
   display: flex;
   gap: 0.5rem;
   flex: 1 1 14rem;
-  max-width: 24rem;
+  max-width: min(24rem, 100%);
+  min-width: 0;
 }
 .header-search input {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
 }
 input[type='search'],
