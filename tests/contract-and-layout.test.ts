@@ -5,8 +5,8 @@ const read = (p: string) => readFileSync(p, 'utf8');
 
 describe('contract copy', () => {
   const yaml = read('contract/openapi.yaml');
-  it('is 1.11.0 and has the public catalogue paths', () => {
-    expect(yaml).toMatch(/^ {2}version: 1\.11\.0$/m);
+  it('is 1.16.0 and has the public catalogue paths', () => {
+    expect(yaml).toMatch(/^ {2}version: 1\.16\.0$/m);
     for (const p of [
       '/health/',
       '/api/v1/public/categories/',
