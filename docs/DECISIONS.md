@@ -40,3 +40,6 @@
 - FIX-2: the product page shows only attribute keys in an allow-list (`isPublicSpecKey` in `src/lib/format.ts`: brand, ram, storage, cpu, screen, condition and similar). Cost, minimum, quantity, reorder and unknown keys are dropped. Open question for the owner: categories can define custom attributes (CR1); a new public key needs adding to the list (or a contract flag marking attributes public).
 - FIX-3: `safeImageUrl` accepts https and site paths only; plain `http:` and protocol-relative addresses return null.
 - FIX-4: an API 429 shows "We are busy right now. Please wait a moment and try again." (`BusyNotice`, role alert) on `/branches` and on the catalogue views (`loadCatalogue` returns `busy`). Other errors still throw to the error page. Not covered: the category page's own category lookup and the home page still fall to the error page on 429.
+
+## Contract sync 2026-12-14 (SYNC-1.16.0)
+- `npm run contract:sync -- ../eqp4l-backend/docs/api/openapi.yaml` run against the backend's published contract: the copy was already byte-identical at 1.16.0 (no diff), typed client regenerated with no change needed. No mock, type or test fallout; `npm run check` and `npm run e2e` (82 passed) green.
