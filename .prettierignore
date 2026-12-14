@@ -1,0 +1,9 @@
+node_modules
+.next
+docs
+contract
+src/api/schema.d.ts
+package-lock.json
+coverage
+next-env.d.ts
+test-results
