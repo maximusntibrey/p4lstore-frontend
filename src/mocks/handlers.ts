@@ -1,7 +1,7 @@
-// MSW handlers shaped by contract/openapi.yaml (1.16.0). Neutral sample data only.
+// MSW handlers shaped by contract/openapi.yaml (1.20.0). Neutral sample data only.
 import { http, HttpResponse } from 'msw';
 import type { Health, PublicBranches, PublicItemDetail, PublicItemPage } from '@/api/client';
-import { BRANCHES, ITEMS, availabilityAt, categoryCounts, money, priceAt } from './data.ts';
+import { BRANCHES, ITEMS, availabilityAt, categoryCounts, money, priceAt, slugOf } from './data.ts';
 
 const health: Health = { status: 'ok', database: 'ok' };
 
@@ -42,6 +42,7 @@ export const handlers = [
     const detail: PublicItemDetail = {
       id: item.id,
       sku: item.sku,
+      slug: slugOf(item.name),
       name: item.name,
       description: item.description,
       category: { id: item.categoryId, name: `Category ${item.categoryId === 1 ? 'One' : 'Two'}` },
@@ -51,6 +52,8 @@ export const handlers = [
       seo_title: `${item.name} for sale`,
       seo_description: `Buy ${item.name} at a Payless4Laptops branch.`,
       featured: item.featured,
+      best_seller: item.bestSeller,
+      new_arrival: item.newArrival,
       max_price: money(item.basePrice),
       availability: item.availability,
       branches: BRANCHES.map((b) => ({
@@ -70,6 +73,8 @@ export const handlers = [
     const branchId = positiveInt(u.searchParams.get('branch_id'));
     const inStock = u.searchParams.get('in_stock');
     const featured = u.searchParams.get('featured') === 'true';
+    const bestSeller = u.searchParams.get('best_seller') === 'true';
+    const newArrival = u.searchParams.get('new_arrival') === 'true';
     const size = Math.min(positiveInt(u.searchParams.get('page_size')) ?? 25, 100);
     const page = positiveInt(u.searchParams.get('page')) ?? 1;
     const rows = ITEMS.filter((i) => {
@@ -78,6 +83,8 @@ export const handlers = [
         (!q || i.name.toLowerCase().includes(q) || i.sku.toLowerCase().includes(q)) &&
         (!categoryId || i.categoryId === categoryId) &&
         (!featured || i.featured) &&
+        (!bestSeller || i.bestSeller) &&
+        (!newArrival || i.newArrival) &&
         (inStock === null || (av !== 'out_of_stock') === (inStock === 'true'))
       );
     });
@@ -93,6 +100,7 @@ export const handlers = [
         return {
           id: i.id,
           sku: i.sku,
+          slug: slugOf(i.name),
           name: i.name,
           category: { id: i.categoryId, name: `Category ${i.categoryId === 1 ? 'One' : 'Two'}` },
           attributes: i.attributes,
@@ -100,6 +108,8 @@ export const handlers = [
           image_urls: i.image ? [i.image] : [],
           availability: av,
           featured: i.featured,
+          best_seller: i.bestSeller,
+          new_arrival: i.newArrival,
           in_stock: av !== 'out_of_stock',
           max_price: branchId ? priceAt(i, branchId) : money(i.basePrice),
         };

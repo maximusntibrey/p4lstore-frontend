@@ -1,10 +1,34 @@
-// Neutral sample catalogue for mock mode and tests. Shaped by contract 1.16.0: it carries no minimum
+// Neutral sample catalogue for mock mode and tests. Shaped by contract 1.20.0: it carries no minimum
 // price, cost, quantity or reorder level, exactly like the public API.
 import type { PublicAvailability } from '@/api/client';
 
+const WEEK_HOURS = [0, 1, 2, 3, 4, 5].map((day) => ({
+  day,
+  opens: '09:00',
+  closes: day === 5 ? '15:00' : '18:00',
+}));
+
 export const BRANCHES = [
-  { id: 1, name: 'Branch One', code: 'BR1' },
-  { id: 2, name: 'Branch Two', code: 'BR2' },
+  {
+    id: 1,
+    name: 'Branch One',
+    code: 'BR1',
+    address: '12 Sample Road, Sample Town',
+    phone: '+233 20 000 0001',
+    map_url: 'https://maps.example.com/branch-one',
+    opening_hours: WEEK_HOURS,
+    pickup_enabled: true,
+  },
+  {
+    id: 2,
+    name: 'Branch Two',
+    code: 'BR2',
+    address: '34 Example Street, Example City',
+    phone: '+233 20 000 0002',
+    map_url: '',
+    opening_hours: WEEK_HOURS,
+    pickup_enabled: false,
+  },
 ];
 
 export interface SampleItem {
@@ -16,6 +40,8 @@ export interface SampleItem {
   basePrice: number;
   availability: PublicAvailability;
   featured: boolean;
+  bestSeller: boolean;
+  newArrival: boolean;
   image: string | null;
   attributes: Record<string, string>;
 }
@@ -24,6 +50,8 @@ export const CATEGORIES = [
   { id: 1, name: 'Category One' },
   { id: 2, name: 'Category Two' },
 ];
+
+export const slugOf = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
@@ -42,6 +70,8 @@ export const ITEMS: SampleItem[] = Array.from({ length: 26 }, (_, i) => {
     basePrice: 500 + id * 25,
     availability,
     featured: id <= 3,
+    bestSeller: id > 3 && id <= 6,
+    newArrival: id > 6 && id <= 9,
     image: id % 2 === 1 ? '/sample-laptop.svg' : null,
     attributes: {
       name: `Laptop Model ${pad(id)}`,
