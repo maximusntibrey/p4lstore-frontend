@@ -18,6 +18,10 @@ const PAGES = [
   '/categories',
   '/categories/1',
   '/branches',
+  '/privacy',
+  '/terms',
+  '/cookies',
+  '/returns',
 ];
 
 for (const path of PAGES) {
@@ -134,7 +138,7 @@ test('product page: structured data, canonical link and timed revalidation heade
     'href',
     'http://localhost:3100/products/7',
   );
-  expect(await page.title()).toBe('Laptop Model 07 for sale | Payless4Laptops');
+  expect(await page.title()).toBe('Laptop Model 07 for sale | Payless4Laptops Online');
   const cc = res?.headers()['cache-control'] ?? '';
   expect(cc).toMatch(/s-maxage=60/);
   const csp = (await request.get('/products/7')).headers()['content-security-policy'];
@@ -217,4 +221,38 @@ test('every page has an absolute canonical link and the site has an icon (no con
   await page.goto('/products');
   await expect(page.locator('link[rel~=icon]').first()).toHaveCount(1);
   expect(errors).toEqual([]);
+});
+
+test('legal pages are drafts: banner, noindex, and kept out of the sitemap', async ({
+  page,
+  request,
+}) => {
+  for (const slug of ['privacy', 'terms', 'cookies', 'returns']) {
+    await page.goto(`/${slug}`);
+    await expect(page.getByTestId('draft-banner')).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      new RegExp(`/${slug}$`),
+    );
+  }
+  const xml = await (await request.get('/sitemap.xml')).text();
+  expect(xml).not.toMatch(/\/(privacy|terms|cookies|returns)</);
+});
+
+test('the style guide is not public in a production build', async ({ request }) => {
+  expect((await request.get('/styleguide')).status()).toBe(404);
+});
+
+test('header and footer: sticky header, categories menu from the catalogue, footer links', async ({
+  page,
+}) => {
+  await page.goto('/privacy');
+  const header = page.locator('header.site-header');
+  await expect(header).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  expect((await header.boundingBox())?.y).toBe(0);
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: 'Returns and warranty' })).toBeVisible();
+  await expect(footer.getByRole('form', { name: 'Newsletter' })).toBeVisible();
 });

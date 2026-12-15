@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
+import { brand } from '@/brand';
 import { SiteHeader } from '@/components/SiteHeader';
 import { StatusView } from '@/components/StatusView';
 import HomePage from '@/app/page';
@@ -17,7 +18,9 @@ describe('SiteHeader', () => {
     expect(await axe(container)).toHaveNoViolations();
     const user = userEvent.setup();
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Payless4Laptops' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open menu' }));
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: brand.name }));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Laptops' }));
   });

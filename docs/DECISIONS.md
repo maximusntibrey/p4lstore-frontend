@@ -43,3 +43,29 @@
 
 ## Contract sync 2026-12-14 (SYNC-1.16.0)
 - `npm run contract:sync -- ../eqp4l-backend/docs/api/openapi.yaml` run against the backend's published contract: the copy was already byte-identical at 1.16.0 (no diff), typed client regenerated with no change needed. No mock, type or test fallout; `npm run check` and `npm run e2e` (82 passed) green.
+
+- Fix log, Day 21: contract synced to 1.20.0, mocks updated (branch address/phone/map/hours/pickup, item slug/best_seller/new_arrival).
+
+## WST6.1: design system and shell (2026-12-15, CR19)
+
+| Date | Decision | Reason |
+| --- | --- | --- |
+| 2026-12-15 | Tokens from the owner's brief live as CSS variables in `src/styles/globals.css` (`:root`); components use variables only (a test rejects hex colours outside `:root`). Plain CSS, no Tailwind | One place to retheme; no new dependency; matches the earlier 2026-12-11 decision. |
+| 2026-12-15 | Fonts: Plus Jakarta Sans 400, 600, 700, 800 and Caveat 600 via `@fontsource` (5.3.1, exact pins), imported in `layout.tsx`; Bebas Neue and Inter removed. No font CDN; e2e asserts no external request | Owner approved self-hosting (OQ-ST6-6). The staff app keeps its own fonts. |
+| 2026-12-15 | Store name is "Payless4Laptops Online" (OQ-ST6-4); logo, tagline, social links, contact, About and imagery are dummy data in `src/brand.ts`, marked PLACEHOLDER | Owner: use dummy information for now. |
+| 2026-12-15 | Header is one client component with a categories prop; the layout loads categories with `getNavCategories` (never throws: an API failure leaves "All categories" only). Static pages (legal, header destinations) use `revalidate = 60`; the 404 page is prerendered at build and may show a short menu until the next deploy | The browser never calls the backend; categories come from the catalogue, not hardcoded. |
+| 2026-12-15 | Mobile and tablet navigation is a disclosure drawer (menu button with `aria-expanded`, Escape and link click close it, focus returns to the button), not a modal focus trap. Categories dropdown: button with `aria-expanded`, Escape, outside click | Simplest pattern that is fully keyboard and screen reader operable. |
+| 2026-12-15 | Header Account, Wishlist and Cart link to `/account`, `/wishlist`, `/cart`, which are noindex "not open yet" pages until WST2.1; counts show only when above zero (the link name always says the count) | Avoids dead links and 404s; badges are ready for the cart service. |
+| 2026-12-15 | Newsletter: client validation plus server re-validation, submit through a server action to `src/lib/newsletter.ts`. Mock mode accepts and stores nothing; real mode answers "not open yet" until BST6.2 | One module to swap when the backend API arrives; never pretends a sign-up worked. |
+| 2026-12-15 | Legal pages (`/privacy`, `/terms`, `/cookies`, `/returns`) hold DRAFT text from STOREFRONT_PLAN 16.1 to 16.4 and 16.8. One `approved` flag per page; draft shows a banner, `noindex,nofollow`, and stays out of the sitemap; a page with an unfilled `[placeholder]` stays a draft even when flagged | The owner has the text legally reviewed (WST5.1); a premature flag cannot publish placeholders. |
+| 2026-12-15 | Footer and Account, Wishlist and Cart links set `prefetch={false}` | Production prefetch of every visible link pushed the product-list page to the 25-request budget in `e2e/shop.spec.ts`; those pages are rarely first clicks. |
+| 2026-12-15 | `/styleguide` renders all shared components, 404 in production, disallowed in robots | Design review (XST6.0) and e2e target without a public page. |
+| 2026-12-15 | Existing catalogue pages keep their markup and are only re-themed through the tokens; their full re-skin is WST6.3 | Scope of WST6.1. |
+
+### Open questions (owner)
+
+- **OQ-WST6-1 (contrast) [DECIDED 2026-12-15: owner accepted this solution]:** the brief's orange #FF6A13 with white text is 2.9:1 and #D9520A small text is 4.1:1 on white, both below WCAG AA (4.5:1). Built: primary button is orange with navy text (5.9:1); small orange text and links use `--orange-text` #B8430A (5.5:1); #FF6A13 stays for fills, icons and focus accents; white-on-orange is not used. Confirm, or accept an AA exception for large text only.
+- **OQ-WST6-2 (shadows, type scale):** tasks.md CR19 refers to shadows and a type scale "exactly as in the brief" but the brief text recorded there gives no values, so `--shadow-sm/md/lg` and the fluid heading sizes are chosen to match its description. Send the exact values to match them.
+- **OQ-WST6-3 (newsletter consent):** the footer says "Unsubscribe any time" and plan 16.2 allows marketing email only with consent. Confirm that submitting the form is the consent, or add a consent checkbox when BST6.2 (double opt-in) lands.
+- **OQ-WST6-4 (header destinations):** wishlist, account and cart show a "not open yet" page until WST2.1. Confirm, or hide the three icons until then.
+- **OQ-WST6-5 (legal text):** the draft pages need the owner inputs listed in brackets (refund days, return days, warranty period, collector rule, controller details, governing law, VAT wording) and legal review before the `approved` flags are switched on.

@@ -12,6 +12,7 @@ import CategoryPage from '@/app/categories/[id]/page';
 import BranchesPage from '@/app/branches/page';
 import sitemap from '@/app/sitemap';
 import robots from '@/app/robots';
+import { brand } from '@/brand';
 import { SiteHeader } from '@/components/SiteHeader';
 import { getPublicItem, getPublicItems } from '@/api/client';
 
@@ -315,15 +316,24 @@ describe('header', () => {
     const { container } = render(<SiteHeader />);
     expect(screen.getByRole('search', { name: 'Site search' })).toBeTruthy();
     const user = userEvent.setup();
-    const order = ['Payless4Laptops', 'Laptops', 'Categories', 'Find a branch'];
-    for (const name of order) {
+    const order: [string, string][] = [
+      ['button', 'Open menu'],
+      ['link', brand.name],
+      ['link', 'Laptops'],
+      ['button', 'Categories'],
+      ['link', 'Find a branch'],
+      ['searchbox', 'Search products'],
+      ['button', 'Search'],
+      ['link', 'Account'],
+      ['link', /^Wishlist/ as unknown as string],
+      ['link', /^Cart/ as unknown as string],
+    ];
+    for (const [role, name] of order) {
       await user.tab();
-      expect(document.activeElement).toBe(screen.getByRole('link', { name }));
+      expect(document.activeElement).toBe(
+        screen.getByRole(role as 'link', { name: name as string }),
+      );
     }
-    await user.tab();
-    expect(document.activeElement).toBe(screen.getByLabelText('Search products'));
-    await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Search' }));
     expect(await axe(container)).toHaveNoViolations();
   });
 });

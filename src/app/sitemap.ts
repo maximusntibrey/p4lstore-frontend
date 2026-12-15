@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getPublicCategories, getPublicItems } from '@/api/client';
+import { LEGAL_PAGES, isApproved } from '@/content/legal';
 import { siteUrl } from '@/lib/site';
 
 // Built per request from the API (answers cached for a minute); never at build time.
@@ -14,6 +15,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/products`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${base}/categories`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${base}/branches`, changeFrequency: 'monthly', priority: 0.6 },
+    // Legal pages are listed only once the owner has approved them (drafts are noindex).
+    ...LEGAL_PAGES.filter(isApproved).map((p) => ({
+      url: `${base}/${p.slug}`,
+      changeFrequency: 'yearly' as const,
+      priority: 0.3,
+    })),
   ];
   try {
     for (const c of await getPublicCategories()) {

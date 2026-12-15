@@ -9,7 +9,7 @@ const BACKEND_PORT = '3101';
 
 export default defineConfig({
   testDir: 'e2e',
-  testIgnore: /mock-dev/,
+  testIgnore: /mock-/,
   fullyParallel: true,
   reporter: [['dot']],
   webServer: [

@@ -16,10 +16,12 @@ export async function expectNoAxeViolations(page: Page) {
     const r = await window.axe.run(document, {
       runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
     });
-    return r.violations.map((v: { id: string; nodes: { target: unknown }[] }) => ({
-      id: v.id,
-      nodes: v.nodes.map((n) => String(n.target)),
-    }));
+    return r.violations.map(
+      (v: { id: string; nodes: { target: unknown; any: { message: string }[] }[] }) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => `${String(n.target)} ${n.any.map((a) => a.message).join('; ')}`),
+      }),
+    );
   });
   expect(result, JSON.stringify(result)).toEqual([]);
 }
@@ -53,7 +55,7 @@ export async function expectNoSidewaysScroll(page: Page) {
 export async function expectTapTargets(page: Page) {
   const small = await page.evaluate(() => {
     const sel =
-      'button, input:not([type=hidden]), select, nav a, .product-card a, .category-list a, .branch-list a, .pagination a, a.button, .skip-link:focus';
+      'button, input:not([type=hidden]), select, nav a, .product-card a, .category-list a, .branch-list a, .category-tile a, .pagination a, a.button, a.btn, a.brand, a.icon-btn, .footer-bottom a, .footer-social a, .skip-link:focus';
     const bad: string[] = [];
     for (const el of document.querySelectorAll(sel)) {
       const r = el.getBoundingClientRect();
